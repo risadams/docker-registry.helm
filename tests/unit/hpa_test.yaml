@@ -114,3 +114,17 @@ tests:
       - equal:
           path: metadata.namespace
           value: NAMESPACE
+
+  - it: targets the StatefulSet when useStatefulSet is true
+    template: templates/hpa.yaml
+    set:
+      useStatefulSet: true
+      autoscaling:
+        enabled: true
+    capabilities:
+      apiVersions:
+        - autoscaling/v2
+    asserts:
+      - equal:
+          path: spec.scaleTargetRef.kind
+          value: StatefulSet

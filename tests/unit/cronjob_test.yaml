@@ -135,3 +135,75 @@ tests:
           path: spec.jobTemplate.spec.template.spec.containers[0].ports
       - notExists:
           path: spec.jobTemplate.spec.template.spec.containers[0].livenessProbe
+
+  # #61: the Service, PodDisruptionBudget and PodMonitor select on app + release.
+  - it: labels GC pods so the registry Service does not select them
+    template: templates/cronjob.yaml
+    set:
+      garbageCollect:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.labels.app
+          value: docker-registry-garbage-collector
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.labels.release
+          value: RELEASE-NAME
+
+  - it: keeps the GC app label distinct when the chart name fills the length limit
+    template: templates/cronjob.yaml
+    set:
+      nameOverride: a23456789-123456789-123456789-123456789-123456789-123456789-123
+      garbageCollect:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.labels.app
+          value: a23456789-123456789-123456789-123456789-12345-garbage-collector
+
+  # #62: a StatefulSet's volume comes from its claim template.
+  - it: mounts the claim of replica 0 in StatefulSet mode
+    template: templates/cronjob.yaml
+    set:
+      useStatefulSet: true
+      persistence:
+        enabled: true
+      garbageCollect:
+        enabled: true
+    asserts:
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: data-RELEASE-NAME-docker-registry-0
+
+  - it: refuses garbage collection for a multi-replica StatefulSet
+    template: templates/cronjob.yaml
+    set:
+      useStatefulSet: true
+      replicaCount: 2
+      persistence:
+        enabled: true
+      garbageCollect:
+        enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: supports only one replica
+
+  - it: allows a multi-replica StatefulSet on shared storage
+    template: templates/cronjob.yaml
+    set:
+      useStatefulSet: true
+      replicaCount: 2
+      persistence:
+        enabled: true
+      storage: s3
+      s3:
+        region: us-east-1
+        bucket: my-bucket
+      garbageCollect:
+        enabled: true
+    asserts:
+      - isKind:
+          of: CronJob

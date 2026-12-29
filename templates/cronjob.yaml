@@ -1,4 +1,12 @@
 {{- if .Values.garbageCollect.enabled }}
+{{- /*
+  In StatefulSet mode each replica owns a separate volume, and one Job can only
+  mount one of them. Refuse rather than silently collect a single replica.
+*/}}
+{{- $statefulData := and .Values.useStatefulSet .Values.persistence.enabled (eq .Values.storage "filesystem") }}
+{{- if and $statefulData (or (gt (int .Values.replicaCount) 1) .Values.autoscaling.enabled) }}
+{{- fail "garbageCollect.enabled supports only one replica when useStatefulSet and persistence are enabled with filesystem storage: each replica has its own volume. Set replicaCount to 1 and disable autoscaling, or use shared storage." }}
+{{- end }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -27,7 +35,7 @@ spec:
       template:
         metadata:
           labels:
-            {{- include "docker-registry.match-labels" . | nindent 12 }}
+            {{- include "docker-registry.garbageCollect.podLabels" . | nindent 12 }}
             {{- if or .Values.podLabels .Values.garbageCollect.podLabels }}
             {{- toYaml (merge (.Values.garbageCollect.podLabels | default (dict)) (.Values.podLabels | default (dict))) | nindent 12 }}
             {{- end }}
@@ -99,4 +107,10 @@ spec:
           tolerations: {{ toYaml .Values.tolerations | nindent 12 }}
           {{- end }}
           volumes: {{ include "docker-registry.volumes" . | nindent 12 }}
+            {{- if $statefulData }}
+            # The claim the StatefulSet controller creates for replica 0.
+            - name: data
+              persistentVolumeClaim:
+                claimName: data-{{ template "docker-registry.fullname" . }}-0
+            {{- end }}
 {{- end }}

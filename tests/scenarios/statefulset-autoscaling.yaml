@@ -1,0 +1,8 @@
+# Scenario: autoscaled StatefulSet (render-only).
+# The HorizontalPodAutoscaler must target the StatefulSet, not a Deployment (#62).
+useStatefulSet: true
+persistence:
+  enabled: true
+  size: 1Gi
+autoscaling:
+  enabled: true

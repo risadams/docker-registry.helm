@@ -80,3 +80,16 @@ tests:
       - equal:
           path: spec.template.spec.containers[1].name
           value: docker-registry
+
+  # #62: the container always mounts "data" with filesystem storage.
+  - it: falls back to an emptyDir data volume without persistence
+    template: templates/statefulset.yaml
+    set:
+      useStatefulSet: true
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            emptyDir:
+              sizeLimit: 0

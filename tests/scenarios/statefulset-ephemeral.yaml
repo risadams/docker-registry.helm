@@ -1,0 +1,5 @@
+# Scenario: StatefulSet without persistence (render-only).
+# The pod must still define the "data" volume it mounts, as an emptyDir (#62).
+useStatefulSet: true
+persistence:
+  enabled: false
