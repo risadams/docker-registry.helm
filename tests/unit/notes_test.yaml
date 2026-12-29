@@ -10,3 +10,26 @@ tests:
     asserts:
       - matchRegexRaw:
           pattern: 'echo http://\$SERVICE_IP:8443\b'
+
+  # #64: the Service is named by service.name ("registry" by default).
+  - it: looks up the real Service name in the chart namespace
+    set:
+      namespace: other
+      service:
+        type: LoadBalancer
+    asserts:
+      - matchRegexRaw:
+          pattern: 'get svc --namespace other registry -o'
+      - matchRegexRaw:
+          pattern: 'get svc --namespace other -w registry'
+
+  - it: prints the ingress URL when networking.type is ingress
+    set:
+      networking:
+        type: ingress
+      ingress:
+        hosts:
+          - registry.example.com
+    asserts:
+      - matchRegexRaw:
+          pattern: 'http://registry\.example\.com/'

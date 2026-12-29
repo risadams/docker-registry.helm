@@ -126,3 +126,46 @@ tests:
           value: []
       - isNotNull:
           path: spec
+
+  # #65: monitoring objects follow the namespace override.
+  - it: places and points the ServiceMonitor at the overridden namespace
+    template: templates/servicemonitor.yaml
+    set:
+      namespace: other
+      metrics:
+        enabled: true
+        serviceMonitor:
+          enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: other
+      - equal:
+          path: spec.namespaceSelector.matchNames
+          value: [other]
+
+  - it: places the PodMonitor in the overridden namespace
+    template: templates/podmonitor.yaml
+    set:
+      namespace: other
+      metrics:
+        enabled: true
+        podMonitor:
+          enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: other
+
+  - it: places the PrometheusRule in the overridden namespace
+    template: templates/prometheusrules.yaml
+    set:
+      namespace: other
+      metrics:
+        enabled: true
+        prometheusRule:
+          enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: other

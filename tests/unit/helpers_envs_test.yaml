@@ -277,3 +277,38 @@ tests:
           content:
             name: extra
             mountPath: /extra
+
+  # #63: the registry defaults to secure=true, so false has to be explicit.
+  - it: passes s3.secure false to the registry
+    template: templates/deployment.yaml
+    set:
+      storage: s3
+      s3:
+        region: us-east-1
+        bucket: "12345"
+        secure: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_S3_SECURE
+            value: "false"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_S3_BUCKET
+            value: "12345"
+
+  - it: omits s3.secure when unset
+    template: templates/deployment.yaml
+    set:
+      storage: s3
+      s3:
+        region: us-east-1
+        bucket: my-bucket
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_S3_SECURE
+          any: true

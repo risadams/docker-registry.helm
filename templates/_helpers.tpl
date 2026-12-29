@@ -189,9 +189,9 @@ works as the "is TLS enabled?" check in an `if`.
       key: azureContainer
 {{- else if eq .Values.storage "s3" }}
 - name: REGISTRY_STORAGE_S3_REGION
-  value: {{ required ".Values.s3.region is required" .Values.s3.region }}
+  value: {{ required ".Values.s3.region is required" .Values.s3.region | quote }}
 - name: REGISTRY_STORAGE_S3_BUCKET
-  value: {{ required ".Values.s3.bucket is required" .Values.s3.bucket }}
+  value: {{ required ".Values.s3.bucket is required" .Values.s3.bucket | quote }}
 {{- /*
   Only wire S3 credential env vars when credentials are actually configured.
   Guard .Values.secrets.s3 itself first: when relying on an EC2/IRSA instance
@@ -213,7 +213,7 @@ works as the "is TLS enabled?" check in an `if`.
 
 {{- if .Values.s3.regionEndpoint }}
 - name: REGISTRY_STORAGE_S3_REGIONENDPOINT
-  value: {{ .Values.s3.regionEndpoint }}
+  value: {{ .Values.s3.regionEndpoint | quote }}
 {{- end -}}
 
 {{- if .Values.s3.rootdirectory }}
@@ -226,7 +226,8 @@ works as the "is TLS enabled?" check in an `if`.
   value: {{ .Values.s3.encrypt | quote }}
 {{- end -}}
 
-{{- if .Values.s3.secure }}
+{{- /* The registry defaults to secure=true, so an explicit false must be passed on. */}}
+{{- if not (kindIs "invalid" .Values.s3.secure) }}
 - name: REGISTRY_STORAGE_S3_SECURE
   value: {{ .Values.s3.secure | quote }}
 {{- end -}}

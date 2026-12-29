@@ -52,7 +52,7 @@
       "properties": {
         "create": { "type": "boolean" },
         "name": { "type": "string" },
-        "type": { "type": "string", "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"] },
+        "type": { "type": "string", "enum": ["ClusterIP", "NodePort", "LoadBalancer"] },
         "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
         "clusterIP": { "type": "string" },
         "nodePort": { "type": "integer" },
@@ -299,7 +299,7 @@
         "enabled": { "type": "boolean" },
         "deleteUntagged": { "type": "boolean" },
         "schedule": { "type": "string" },
-        "restartPolicy": { "type": "string", "enum": ["OnFailure", "Never", "Always"] },
+        "restartPolicy": { "type": "string", "enum": ["OnFailure", "Never"] },
         "podAnnotations": { "type": "object" },
         "podLabels": { "type": "object" },
         "resources": { "type": "object" },

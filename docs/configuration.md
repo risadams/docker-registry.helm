@@ -80,7 +80,7 @@ used as the backend name for Ingress and HTTPRoute objects.
 |-----|------|---------|-------------|
 | `service.create` | bool | `true` | Create the Service resource. Set to `false` when the Service is managed externally (e.g. by another chart or a mesh). |
 | `service.name` | string | `"registry"` | Service name. Also used as the Ingress/HTTPRoute backend name. Empty falls back to the chart fullname. |
-| `service.type` | string | `"ClusterIP"` | Service type. One of `ClusterIP`, `NodePort`, `LoadBalancer`, `ExternalName`. |
+| `service.type` | string | `"ClusterIP"` | Service type. One of `ClusterIP`, `NodePort`, `LoadBalancer`. |
 | `service.port` | int | `5000` | TCP port the Service exposes. Must match `configData.http.addr`. |
 | `service.annotations` | object | `{}` | Annotations for the Service (e.g. cloud load-balancer hints). |
 | `service.labels` | object | `{}` | Extra labels for the Service. |
@@ -185,7 +185,7 @@ s3:
   regionEndpoint: ""       # custom endpoint (MinIO, Ceph, etc.)
   rootdirectory: ""        # optional key prefix
   encrypt: false
-  secure: true
+  secure: true             # set to false for a plain-HTTP endpoint
   forcepathstyle: false
   skipverify: false
 ```
@@ -322,7 +322,7 @@ Prometheus Operator integration is optional.
 | `metrics.enabled` | bool | `false` | Open the debug/metrics port on the pod and Service. This only exposes the port; the registry serves Prometheus metrics only when `configData.http.debug.prometheus.enabled` is also `true` (off by default). Set both to scrape metrics. |
 | `metrics.port` | int | `5001` | Debug/metrics port. Must match `configData.http.debug.addr`. |
 | `metrics.serviceMonitor.enabled` | bool | `false` | Create a `ServiceMonitor` for prometheus-operator. |
-| `metrics.serviceMonitor.namespace` | string | `""` | Namespace for the ServiceMonitor. Empty uses the release namespace. |
+| `metrics.serviceMonitor.namespace` | string | `""` | Namespace for the ServiceMonitor. Empty uses the chart namespace (`namespace`, or the release namespace). |
 | `metrics.serviceMonitor.labels` | object | `{}` | Labels for the ServiceMonitor. Must match your Prometheus `serviceMonitorSelector` (e.g. `release: kube-prometheus-stack`). |
 | `metrics.podMonitor.enabled` | bool | `false` | Create a `PodMonitor` as an alternative to the ServiceMonitor. Use when `service.create` is false. |
 | `metrics.podMonitor.labels` | object | `{}` | Labels for the PodMonitor. |

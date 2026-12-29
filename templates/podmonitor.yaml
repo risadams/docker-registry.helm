@@ -3,6 +3,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: {{ template "docker-registry.fullname" . }}-podmonitor
+  namespace: {{ include "docker-registry.namespace" . }}
   labels:
     {{- include "docker-registry.labels.merged" (dict "ctx" . "extra" .Values.metrics.podMonitor.labels) | nindent 4 }}
 spec:

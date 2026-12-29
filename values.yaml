@@ -59,7 +59,7 @@ service:
   create: true
   # -- Service name. Also used as the Ingress/HTTPRoute backend name. Empty falls back to the fullname.
   name: registry
-  # -- Service type. One of ClusterIP, NodePort, LoadBalancer, ExternalName.
+  # -- Service type. One of ClusterIP, NodePort, LoadBalancer.
   type: ClusterIP
   # -- TCP port the Service exposes.
   port: 5000
@@ -287,7 +287,7 @@ metrics:
   serviceMonitor:
     # -- Create a prometheus-operator ServiceMonitor.
     enabled: false
-    # -- Namespace to install the ServiceMonitor in. Empty uses the release namespace.
+    # -- Namespace to install the ServiceMonitor in. Empty uses the chart namespace (`namespace`, or the release namespace).
     namespace: ""
     # -- Labels for the ServiceMonitor (e.g. `release: kube-prometheus-stack` for discovery).
     labels: {}
