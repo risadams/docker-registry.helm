@@ -6,6 +6,18 @@
 
 ---
 
+## 4.0.4
+
+Bug-fix release. **No breaking changes**: rendered manifests are unchanged for existing
+values apart from the chart version labels.
+
+- `persistence.deleteEnabled` is accepted again. The values schema added in 4.0.1 omitted
+  it, so Helm rejected any values file that set it (#55).
+- The post-install notes for `service.type: LoadBalancer` now print the URL with its port.
+- The test suite now fails if the schema rejects a value the templates read.
+
+---
+
 ## 4.0.3
 
 Release-pipeline fix. **No chart changes** from 4.0.2. The 4.0.2 GitHub release was
