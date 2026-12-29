@@ -217,3 +217,17 @@ tests:
             name: data
             emptyDir:
               sizeLimit: 0
+
+  - it: evaluates template expressions in persistence.existingClaim
+    template: templates/deployment.yaml
+    set:
+      persistence:
+        enabled: true
+        existingClaim: "{{ .Release.Name }}-data"
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: RELEASE-NAME-data

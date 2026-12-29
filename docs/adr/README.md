@@ -30,6 +30,7 @@ context. Format: [Michael Nygard's ADR](https://cognitect.com/blog/2011/11/15/do
 | [0016](0016-remove-pr-diff-workflow.md) | Remove the PR-diff smoketest workflow |
 | [0017](0017-shared-pod-template.md) | Share the pod template between Deployment and StatefulSet |
 | [0018](0018-cronjob-podspec-lockstep.md) | Align the garbage-collect CronJob pod spec with the workload |
+| [0019](0019-garbage-collection-pod-labels-and-statefulset.md) | Separate labels for garbage-collection pods; one replica in StatefulSet mode |
 
 ## Adding an ADR
 

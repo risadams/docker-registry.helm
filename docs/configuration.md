@@ -168,7 +168,7 @@ or in the relevant `secrets.*` block (credentials).
 | `persistence.accessMode` | string | `"ReadWriteOnce"` | PVC access mode. Use `ReadWriteMany` for multi-replica deployments on a shared filesystem. |
 | `persistence.storageClass` | string | _(cluster default)_ | StorageClass for the PVC. Set to `-` to disable dynamic provisioning. |
 | `persistence.volumeName` | string | _(unset)_ | Bind the PVC to a specific PersistentVolume by name. |
-| `persistence.existingClaim` | string | _(unset)_ | Use an existing PVC instead of creating one. Supports Helm template expressions. |
+| `persistence.existingClaim` | string | _(unset)_ | Use an existing PVC instead of creating one. Supports Helm template expressions. Ignored when `useStatefulSet` is `true`, which always creates one PVC per replica. |
 | `persistence.keep` | bool | `true` | Retain the PVC on `helm uninstall` (adds `helm.sh/resource-policy: keep`). Set to `false` to delete data on uninstall. |
 | `persistence.annotations` | object | `{}` | Annotations for the PVC. |
 | `persistence.deleteEnabled` | bool | `false` | Allow deleting image blobs and manifests by digest through the registry API. Applies to every storage backend, not only the PVC, and does not require `persistence.enabled`. When `true` it takes precedence over `configData.storage.delete.enabled`; `false` leaves that setting in effect. |
@@ -419,7 +419,7 @@ corruption (a cache + GC combination corrupts the layer store).
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `garbageCollect.enabled` | bool | `false` | Deploy the garbage-collection CronJob. |
+| `garbageCollect.enabled` | bool | `false` | Deploy the garbage-collection CronJob. With `useStatefulSet`, persistence and filesystem storage, only a single replica is supported, because each replica has its own volume. |
 | `garbageCollect.schedule` | string | `"0 1 * * *"` | CronJob schedule in standard cron format. Default: 01:00 UTC daily. |
 | `garbageCollect.deleteUntagged` | bool | `true` | Pass `--delete-untagged` to the garbage collector to also remove untagged manifests. |
 | `garbageCollect.restartPolicy` | string | `"OnFailure"` | Restart policy for the GC pod (`OnFailure` or `Never`). |

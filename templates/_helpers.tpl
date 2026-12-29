@@ -53,6 +53,17 @@ release: {{ .Release.Name }}
 {{- end -}}
 
 {{/*
+Labels for the garbage-collection pods. They must NOT satisfy
+docker-registry.match-labels: the Service, PodDisruptionBudget and PodMonitor
+select on those, and a garbage-collection pod does not serve the registry API.
+The base name is truncated so the suffix always survives the 63-character limit.
+*/}}
+{{- define "docker-registry.garbageCollect.podLabels" -}}
+app: {{ include "docker-registry.name" . | trunc 45 | trimSuffix "-" }}-garbage-collector
+release: {{ .Release.Name }}
+{{- end -}}
+
+{{/*
 Common labels. Combines the stable selector labels with chart metadata and the
 labels recommended by Kubernetes and Helm best practices.
 */}}
@@ -338,11 +349,16 @@ works as the "is TLS enabled?" check in an `if`.
       path: htpasswd
 {{- end }}
 
-{{- if (and (eq .Values.storage "filesystem") (not .Values.useStatefulSet)) }}
+{{- /*
+  A StatefulSet with persistence gets its "data" volume from volumeClaimTemplates,
+  so it must not be declared here. Without persistence there is no template and
+  the pod still needs the emptyDir.
+*/}}
+{{- if (and (eq .Values.storage "filesystem") (not (and .Values.useStatefulSet .Values.persistence.enabled))) }}
 - name: data
   {{- if .Values.persistence.enabled }}
   persistentVolumeClaim:
-    claimName: {{ if .Values.persistence.existingClaim }}{{ .Values.persistence.existingClaim }}{{- else }}{{ template "docker-registry.fullname" . }}{{- end }}
+    claimName: {{ if .Values.persistence.existingClaim }}{{ tpl .Values.persistence.existingClaim . }}{{- else }}{{ template "docker-registry.fullname" . }}{{- end }}
   {{- else }}
   emptyDir:
     sizeLimit: {{ .Values.emptydir.size }}

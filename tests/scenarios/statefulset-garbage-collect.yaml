@@ -1,0 +1,8 @@
+# Scenario: single-replica StatefulSet with garbage collection (render-only).
+# The CronJob must mount the claim created for replica 0 (#62).
+useStatefulSet: true
+persistence:
+  enabled: true
+  size: 1Gi
+garbageCollect:
+  enabled: true

@@ -116,6 +116,14 @@ helm install my-registry docker-registry/docker-registry \
   --set persistence.storageClass=gp2
 ```
 
+Limits in this mode:
+
+- `persistence.existingClaim` is ignored; the StatefulSet always creates its own
+  PVCs.
+- `garbageCollect.enabled` works with one replica only. Each replica has its own
+  volume and a garbage-collection job can mount just one, so the chart refuses to
+  render with `replicaCount` above 1 or autoscaling enabled.
+
 ---
 
 ## Arbitrary registry configuration via `configData`

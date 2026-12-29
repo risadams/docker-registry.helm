@@ -171,6 +171,7 @@ persistence:
   # -- Annotations to add to the PVC.
   annotations: {}
   # -- (string) Name of an existing PVC to use instead of creating one. Can be templated.
+  # Ignored when `useStatefulSet` is true, which always creates one PVC per replica.
   # existingClaim:
   # -- Allow deleting image blobs and manifests by digest through the registry API.
   # Applies to every storage backend, not only the PVC, and does not require
