@@ -171,6 +171,7 @@ or in the relevant `secrets.*` block (credentials).
 | `persistence.existingClaim` | string | _(unset)_ | Use an existing PVC instead of creating one. Supports Helm template expressions. |
 | `persistence.keep` | bool | `true` | Retain the PVC on `helm uninstall` (adds `helm.sh/resource-policy: keep`). Set to `false` to delete data on uninstall. |
 | `persistence.annotations` | object | `{}` | Annotations for the PVC. |
+| `persistence.deleteEnabled` | bool | `false` | Allow deleting image blobs and manifests by digest through the registry API. Applies to every storage backend, not only the PVC, and does not require `persistence.enabled`. When `true` it takes precedence over `configData.storage.delete.enabled`; `false` leaves that setting in effect. |
 
 ### S3 backend (non-secret options)
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # docs.sh - Layer 0: schema validation (cluster-free).
 #   1. values.schema.json: helm lint (schema-validates defaults), the schema
-#      accepts every tests/scenarios/*.yaml, and rejects known-bad input.
+#      accepts every tests/scenarios/*.yaml, rejects known-bad input, and
+#      accepts every .Values path the templates read.
 #
 # Exit non-zero on any failure. No cluster required.
 set -uo pipefail
@@ -56,6 +57,18 @@ else
   reject "restartPolicy enum"      --set garbageCollect.restartPolicy=Sometimes
   reject "image.pullPolicy enum"   --set image.pullPolicy=Maybe
   reject "unknown top-level key"   --set typoKeyDoesNotExist=value
+  reject "deleteEnabled type"      --set-string persistence.deleteEnabled=yes
+
+  # schema must ACCEPT every value the templates read (#55)
+  if command -v python >/dev/null 2>&1; then
+    if ( cd "$CHART_DIR" && python tests/lib/schema_refs.py values.schema.json templates ); then
+      ok "schema accepts every .Values path used in templates"
+    else
+      ko "schema rejects .Values paths used in templates"
+    fi
+  else
+    warn "python not found; template/schema cross-check skipped"
+  fi
 fi
 
 # ---------------------------------------------------------------------------

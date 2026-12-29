@@ -141,6 +141,28 @@ tests:
             name: REGISTRY_PROXY_REMOTEURL
             value: https://registry-1.docker.io
 
+  # #55: the schema must accept persistence.deleteEnabled, not just the template.
+  - it: enables blob deletion when persistence.deleteEnabled is true
+    template: templates/deployment.yaml
+    set:
+      persistence:
+        deleteEnabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_DELETE_ENABLED
+            value: "true"
+
+  - it: omits the blob deletion env by default
+    template: templates/deployment.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_DELETE_ENABLED
+          any: true
+
   - it: adds extra env vars
     template: templates/deployment.yaml
     set:

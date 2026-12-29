@@ -172,6 +172,11 @@ persistence:
   annotations: {}
   # -- (string) Name of an existing PVC to use instead of creating one. Can be templated.
   # existingClaim:
+  # -- Allow deleting image blobs and manifests by digest through the registry API.
+  # Applies to every storage backend, not only the PVC, and does not require
+  # `persistence.enabled`. When `true` it takes precedence over
+  # `configData.storage.delete.enabled`; `false` leaves that setting in effect.
+  deleteEnabled: false
 
 # -- Deploy a StatefulSet (with `volumeClaimTemplates`) instead of a Deployment.
 # Useful when each replica needs its own PersistentVolume.

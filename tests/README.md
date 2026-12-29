@@ -151,6 +151,7 @@ tests/
     common.sh             shared bash helpers (logging, retry, ns cleanup trap)
     invariants.py         structural manifest checks
     coverage.py           values-key coverage report
+    schema_refs.py        checks the schema accepts every value templates read
   scenarios/*.yaml        values files shared by static + integration
   unit/*_test.yaml        helm-unittest suites
 templates/tests/

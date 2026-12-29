@@ -118,8 +118,9 @@ On Windows, use Git Bash and the `tests/test.sh` entrypoint directly — no `mak
 Regenerates `README.md` via `helm-docs` and diffs the result against the
 committed file. Also validates `values.schema.json`: verifies it parses as JSON
 Schema, runs every `tests/scenarios/*.yaml` file through it (each must pass),
-and runs a small set of known-bad inputs (each must be rejected). Fails fast and
-loudly on any drift or schema error.
+runs a small set of known-bad inputs (each must be rejected), and checks that the
+schema accepts every `.Values` path the templates read. Fails fast and loudly on
+any drift or schema error.
 
 ### Layer 1 — Static
 
