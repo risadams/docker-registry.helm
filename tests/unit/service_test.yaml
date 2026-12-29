@@ -118,3 +118,17 @@ tests:
       - equal:
           path: spec.ports[0].name
           value: https-5000
+
+  - it: renders every loadBalancerSourceRanges entry
+    set:
+      service:
+        type: LoadBalancer
+        loadBalancerSourceRanges:
+          - 10.0.0.0/8
+          - 192.168.0.0/16
+    asserts:
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+            - 192.168.0.0/16

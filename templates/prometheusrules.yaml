@@ -3,6 +3,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: {{ template "docker-registry.fullname" . }}
+  namespace: {{ include "docker-registry.namespace" . }}
   labels:
     {{- $prLabels := merge (dict "app.kubernetes.io/component" "controller") (deepCopy (.Values.metrics.prometheusRule.labels | default dict)) -}}
     {{- include "docker-registry.labels.merged" (dict "ctx" . "extra" $prLabels) | nindent 4 }}

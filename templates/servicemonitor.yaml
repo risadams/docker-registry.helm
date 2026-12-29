@@ -3,13 +3,13 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ template "docker-registry.fullname" . }}-servicemonitor
-  namespace: {{ default .Release.Namespace .Values.metrics.serviceMonitor.namespace }}
+  namespace: {{ .Values.metrics.serviceMonitor.namespace | default (include "docker-registry.namespace" .) }}
   labels:
     {{- include "docker-registry.labels.merged" (dict "ctx" . "extra" .Values.metrics.serviceMonitor.labels) | nindent 4 }}
 spec:
   namespaceSelector:
     matchNames:
-      - {{ .Release.Namespace }}
+      - {{ include "docker-registry.namespace" . }}
   selector:
     matchLabels:
       {{- include "docker-registry.match-labels" . | nindent 6 }}

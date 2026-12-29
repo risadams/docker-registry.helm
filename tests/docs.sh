@@ -55,6 +55,8 @@ else
   reject "service.type enum"       --set service.type=BadType
   reject "replicaCount type"       --set replicaCount=notanint
   reject "restartPolicy enum"      --set garbageCollect.restartPolicy=Sometimes
+  reject "restartPolicy for Jobs"  --set garbageCollect.restartPolicy=Always
+  reject "ExternalName service"    --set service.type=ExternalName
   reject "image.pullPolicy enum"   --set image.pullPolicy=Maybe
   reject "unknown top-level key"   --set typoKeyDoesNotExist=value
   reject "deleteEnabled type"      --set-string persistence.deleteEnabled=yes

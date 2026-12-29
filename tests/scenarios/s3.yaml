@@ -1,0 +1,13 @@
+# Scenario: S3 storage on a plain-HTTP compatible endpoint (render-only).
+storage: s3
+s3:
+  region: us-east-1
+  bucket: my-bucket
+  regionEndpoint: http://minio.example:9000
+  forcepathstyle: true
+  secure: false
+service:
+  type: LoadBalancer
+  loadBalancerSourceRanges:
+    - 10.0.0.0/8
+    - 192.168.0.0/16
