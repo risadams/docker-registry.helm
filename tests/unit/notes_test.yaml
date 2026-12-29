@@ -1,0 +1,12 @@
+suite: notes
+templates:
+  - templates/NOTES.txt
+tests:
+  - it: prints the service port in the LoadBalancer URL
+    set:
+      service:
+        type: LoadBalancer
+        port: 8443
+    asserts:
+      - matchRegexRaw:
+          pattern: 'echo http://\$SERVICE_IP:8443\b'

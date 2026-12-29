@@ -118,7 +118,8 @@
         "keep": { "type": "boolean" },
         "volumeName": { "type": "string" },
         "annotations": { "type": "object" },
-        "existingClaim": { "type": "string" }
+        "existingClaim": { "type": "string" },
+        "deleteEnabled": { "type": "boolean" }
       }
     },
 
