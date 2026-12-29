@@ -1,0 +1,7 @@
+# Scenario: Azure storage with an account key (render-only).
+storage: azure
+secrets:
+  azure:
+    accountName: example
+    accountKey: ZXhhbXBsZQ==
+    container: registry

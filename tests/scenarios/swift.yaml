@@ -1,0 +1,13 @@
+# Scenario: Swift storage on a 2.x image (render-only). Registry 3.x has no Swift
+# driver, so the chart refuses that combination.
+storage: swift
+image:
+  tag: "2.8.3"
+configPath: /etc/docker/registry
+swift:
+  authurl: http://swift.example.com/
+  container: registry
+secrets:
+  swift:
+    username: example
+    password: example
