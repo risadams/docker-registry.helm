@@ -275,6 +275,7 @@ install time.
 |-----|------|---------|-------------|
 | `secrets.haSharedSecret` | string | `""` | Shared secret for HA request signing. Generated once on first install and read back on upgrades via `lookup` — never rotates automatically. |
 | `secrets.htpasswd` | string | `""` | htpasswd file contents for basic auth. Generate with: `docker run --rm --entrypoint htpasswd httpd:2 -Bbn user pass`. Only bcrypt (`-B`) is accepted. |
+| `secrets.htpasswdFromExistingSecret` | bool | `false` | Enable basic auth using the `htpasswd` key of `existingSecret`. Without this, an `htpasswd` key in that Secret is not used and the registry has no login. |
 | `secrets.azure.accountName` | string | `""` | Azure storage account name. |
 | `secrets.azure.accountKey` | string | `""` | Azure storage account key. |
 | `secrets.azure.container` | string | `""` | Azure blob container. |

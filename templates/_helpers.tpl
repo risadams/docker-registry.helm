@@ -106,6 +106,22 @@ references that Secret instead of creating its own.
 {{- end -}}
 
 {{/*
+Whether htpasswd authentication is on: "true" or an empty string. The chart
+cannot see inside an existing Secret at render time, so relying on its
+`htpasswd` key has to be stated explicitly.
+*/}}
+{{- define "docker-registry.htpasswdEnabled" -}}
+{{- if .Values.secrets.htpasswd -}}
+true
+{{- else if .Values.secrets.htpasswdFromExistingSecret -}}
+{{- if not .Values.existingSecret -}}
+{{- fail "secrets.htpasswdFromExistingSecret requires existingSecret to be set" -}}
+{{- end -}}
+true
+{{- end -}}
+{{- end -}}
+
+{{/*
 Render a probe block. The default probes the registry's HTTP(S) port on /; an
 explicit override value (e.g. .Values.livenessProbe) replaces the body entirely.
 Shared by the livenessProbe and readinessProbe helpers below.
@@ -163,7 +179,7 @@ works as the "is TLS enabled?" check in an `if`.
       name: {{ template "docker-registry.secretName" . }}
       key: haSharedSecret
 
-{{- if .Values.secrets.htpasswd }}
+{{- if (include "docker-registry.htpasswdEnabled" .) }}
 - name: REGISTRY_AUTH
   value: "htpasswd"
 - name: REGISTRY_AUTH_HTPASSWD_REALM
@@ -331,7 +347,7 @@ works as the "is TLS enabled?" check in an `if`.
 - name: "{{ template "docker-registry.fullname" . }}-config"
   mountPath: {{ .Values.configPath }}
 
-{{- if .Values.secrets.htpasswd }}
+{{- if (include "docker-registry.htpasswdEnabled" .) }}
 - name: auth
   mountPath: /auth
   readOnly: true
@@ -359,7 +375,7 @@ works as the "is TLS enabled?" check in an `if`.
   configMap:
     name: {{ template "docker-registry.fullname" . }}-config
 
-{{- if .Values.secrets.htpasswd }}
+{{- if (include "docker-registry.htpasswdEnabled" .) }}
 - name: auth
   secret:
     secretName: {{ template "docker-registry.secretName" . }}

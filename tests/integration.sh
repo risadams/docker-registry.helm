@@ -233,6 +233,23 @@ scenario_existing_secret() {
   assert_eq "existing-secret: pod ready" "true" "$(pod_ready "$RELEASE" "$ns")"
 }
 
+# Auth supplied only through existingSecret must actually be enforced.
+scenario_existing_secret_auth() {
+  local ns="$1"
+  # Only anonymous access is tested, so the hash does not need to be a real one.
+  kubectl create secret generic drtest-existing-secret -n "$ns" \
+    --from-literal=haSharedSecret=externalsharedsecret \
+    --from-literal='htpasswd=testuser:$2y$05$placeholder' >/dev/null 2>&1
+  install_release "$ns" "$SCEN_DIR/existing-secret-auth.yaml" >/dev/null
+  assert_eq "existing-secret-auth: pod ready" "true" "$(pod_ready "$RELEASE" "$ns")"
+  local sname; sname="$(svc_name "$RELEASE" "$ns")"
+  port_forward "svc/$sname" "5603:5000" "$ns" || true
+  wait_http "http://localhost:5603/v2/" '^(200|401)$' >/dev/null
+  local anon; anon="$(http_code "http://localhost:5603/v2/")"
+  stop_port_forward
+  assert_eq "existing-secret-auth: anonymous access rejected" "401" "$anon"
+}
+
 scenario_autoscaling() {
   local ns="$1"
   install_release "$ns" "$SCEN_DIR/autoscaling.yaml" >/dev/null
@@ -310,7 +327,7 @@ scenario_secret_stable() {
 # Runner
 # ===========================================================================
 ALL_SCENARIOS=(default service_create_false persistence statefulset \
-  garbage_collect metrics ingress existing_secret autoscaling sidecars \
+  garbage_collect metrics ingress existing_secret existing_secret_auth autoscaling sidecars \
   secret_stable htpasswd)
 
 run_scenario() {

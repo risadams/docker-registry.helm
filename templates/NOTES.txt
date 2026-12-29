@@ -23,4 +23,9 @@
 
 NOTE: You are using an existing secret "{{ .Values.existingSecret }}" for registry credentials.
 Ensure it contains the keys required for your chosen auth/storage/proxy configuration.
+{{- if not (include "docker-registry.htpasswdEnabled" .) }}
+
+WARNING: The chart has not enabled htpasswd authentication. An "htpasswd" key in the
+existing secret is not used unless secrets.htpasswdFromExistingSecret is true.
+{{- end }}
 {{- end }}

@@ -219,6 +219,9 @@ secrets:
   # -- htpasswd contents to enable basic auth. Generate with
   # `docker run --rm --entrypoint htpasswd httpd:2 -Bbn user pass`.
   htpasswd: ""
+  # -- Enable basic auth using the `htpasswd` key of `existingSecret`. Without this,
+  # an `htpasswd` key in that Secret is not used and the registry has no login.
+  htpasswdFromExistingSecret: false
   # -- (object) Azure storage credentials. Keys: accountName, accountKey, container.
   # Uses `shared_key` authentication unless `configData.storage.azure.credentials.type` is set.
   # azure:

@@ -44,6 +44,43 @@ tests:
             name: REGISTRY_AUTH
             value: htpasswd
 
+  - it: enables htpasswd auth from an existing secret
+    template: templates/deployment.yaml
+    set:
+      existingSecret: external-creds
+      secrets:
+        htpasswdFromExistingSecret: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_AUTH
+            value: htpasswd
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: auth
+            secret:
+              secretName: external-creds
+              items:
+                - key: htpasswd
+                  path: htpasswd
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: auth
+            mountPath: /auth
+            readOnly: true
+
+  - it: refuses htpasswdFromExistingSecret without existingSecret
+    template: templates/deployment.yaml
+    set:
+      secrets:
+        htpasswdFromExistingSecret: true
+    asserts:
+      - failedTemplate:
+          errorPattern: requires existingSecret
+
   - it: sets the filesystem root directory for filesystem storage
     template: templates/deployment.yaml
     asserts:
