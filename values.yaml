@@ -183,7 +183,8 @@ persistence:
 # Useful when each replica needs its own PersistentVolume.
 useStatefulSet: false
 
-# -- Storage backend. One of: filesystem, s3, azure, swift.
+# -- Storage backend. One of: filesystem, s3, azure, swift. `swift` needs a 2.x
+# registry image; the driver was removed in 3.x.
 storage: filesystem
 
 emptydir:
@@ -219,6 +220,7 @@ secrets:
   # `docker run --rm --entrypoint htpasswd httpd:2 -Bbn user pass`.
   htpasswd: ""
   # -- (object) Azure storage credentials. Keys: accountName, accountKey, container.
+  # Uses `shared_key` authentication unless `configData.storage.azure.credentials.type` is set.
   # azure:
   #   accountName: ""
   #   accountKey: ""
@@ -247,6 +249,7 @@ secrets:
 #   skipverify: true
 
 # -- (object) Swift backend options (non-secret). Keys: authurl, container.
+# Requires a 2.x `image.tag` and `configPath: /etc/docker/registry`.
 # swift:
 #   authurl: http://swift.example.com/
 #   container: my-container

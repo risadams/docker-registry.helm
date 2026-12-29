@@ -108,6 +108,91 @@ tests:
                 name: RELEASE-NAME-docker-registry-secret
                 key: s3AccessKey
 
+  # #59: registry 3.x refuses to start without a credentials type.
+  - it: defaults the azure credentials type to shared_key
+    template: templates/deployment.yaml
+    set:
+      storage: azure
+      secrets:
+        azure:
+          accountName: acct
+          accountKey: key
+          container: cont
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_AZURE_CREDENTIALS_TYPE
+            value: shared_key
+
+  - it: keeps an azure credentials type set in configData
+    template: templates/deployment.yaml
+    set:
+      storage: azure
+      secrets:
+        azure:
+          accountName: acct
+          accountKey: key
+          container: cont
+      configData:
+        storage:
+          azure:
+            credentials:
+              type: default_credentials
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_AZURE_CREDENTIALS_TYPE
+            value: shared_key
+
+  - it: keeps an azure credentials type set in extraEnvVars
+    template: templates/deployment.yaml
+    set:
+      storage: azure
+      secrets:
+        azure:
+          accountName: acct
+          accountKey: key
+          container: cont
+      extraEnvVars:
+        - name: REGISTRY_STORAGE_AZURE_CREDENTIALS_TYPE
+          value: client_secret
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_AZURE_CREDENTIALS_TYPE
+            value: shared_key
+
+  # #60: the Swift driver was removed in registry 3.x.
+  - it: refuses swift storage on a 3.x image
+    template: templates/deployment.yaml
+    set:
+      storage: swift
+      swift:
+        authurl: http://swift.example.com/
+        container: cont
+    asserts:
+      - failedTemplate:
+          errorPattern: needs a 2.x registry image
+
+  - it: renders swift storage on a 2.x image
+    template: templates/deployment.yaml
+    set:
+      storage: swift
+      image:
+        tag: 2.8.3
+      swift:
+        authurl: http://swift.example.com/
+        container: cont
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REGISTRY_STORAGE_SWIFT_CONTAINER
+            value: cont
+
   - it: uses an external s3 secretRef when provided
     template: templates/deployment.yaml
     set:

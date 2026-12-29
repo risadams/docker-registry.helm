@@ -198,6 +198,21 @@ works as the "is TLS enabled?" check in an `if`.
     secretKeyRef:
       name: {{ template "docker-registry.secretName" . }}
       key: azureContainer
+{{- /*
+  Registry 3.x refuses to start without a credentials type. The chart only wires
+  an account key, so default to shared_key, unless the user already chose a type
+  in configData or extraEnvVars (a duplicate env entry breaks server-side apply).
+*/}}
+{{- $azureTypeSet := dig "storage" "azure" "credentials" "type" "" .Values.configData }}
+{{- range .Values.extraEnvVars }}
+{{- if eq .name "REGISTRY_STORAGE_AZURE_CREDENTIALS_TYPE" }}
+{{- $azureTypeSet = true }}
+{{- end }}
+{{- end }}
+{{- if not $azureTypeSet }}
+- name: REGISTRY_STORAGE_AZURE_CREDENTIALS_TYPE
+  value: "shared_key"
+{{- end }}
 {{- else if eq .Values.storage "s3" }}
 - name: REGISTRY_STORAGE_S3_REGION
   value: {{ required ".Values.s3.region is required" .Values.s3.region | quote }}
@@ -254,6 +269,9 @@ works as the "is TLS enabled?" check in an `if`.
 {{- end -}}
 
 {{- else if eq .Values.storage "swift" }}
+{{- if regexMatch "^v?3([.@-]|$)" (toString .Values.image.tag) }}
+{{- fail (printf "storage: swift needs a 2.x registry image: the Swift driver was removed in registry 3.x (image.tag is %v). Set image.tag to a 2.x release and configPath to /etc/docker/registry, or use another storage backend." .Values.image.tag) }}
+{{- end }}
 - name: REGISTRY_STORAGE_SWIFT_AUTHURL
   value: {{ required ".Values.swift.authurl is required" .Values.swift.authurl }}
 - name: REGISTRY_STORAGE_SWIFT_USERNAME

@@ -154,7 +154,7 @@ or in the relevant `secrets.*` block (credentials).
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `storage` | string | `"filesystem"` | Storage backend. One of: `filesystem`, `s3`, `azure`, `swift`. |
+| `storage` | string | `"filesystem"` | Storage backend. One of: `filesystem`, `s3`, `azure`, `swift`. `swift` needs a 2.x registry image. |
 | `configPath` | string | `"/etc/distribution"` | Mount path for the registry config inside the container. Use `/etc/docker/registry` for Distribution v2 images. |
 | `configData` | object | _(see values.yaml)_ | Registry configuration rendered verbatim into `config.yml`. Any [Distribution config key](https://distribution.github.io/distribution/about/configuration/) can be set here. See the `configData` section below for the default structure. |
 | `emptydir.size` | string | `"0"` | `sizeLimit` for the emptyDir volume used when `persistence.enabled` is false. `"0"` means no limit. |
@@ -196,11 +196,20 @@ For credentials see [Secrets — S3](#secrets--authentication).
 
 Set `storage: azure`. Credentials go in `secrets.azure`.
 
+Registry 3.x requires a credentials type. The chart uses `shared_key`, which
+matches the account key in `secrets.azure`. To choose another type, set
+`configData.storage.azure.credentials.type`.
+
 ### Swift backend (non-secret options)
 
-Set `storage: swift` and configure under `swift:`:
+The Swift driver was removed in registry 3.x, so this backend needs a 2.x image.
+The chart refuses to render `storage: swift` with a 3.x `image.tag`.
 
 ```yaml
+storage: swift
+image:
+  tag: "2.8.3"
+configPath: /etc/docker/registry
 swift:
   authurl: http://swift.example.com/
   container: my-container
