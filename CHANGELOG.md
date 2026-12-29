@@ -6,6 +6,44 @@
 
 ---
 
+## 4.0.5
+
+Security and bug-fix release. **Action required** if you keep registry logins in
+`existingSecret`; see the first item.
+
+**Security**
+
+- An `htpasswd` key in `existingSecret` did not enable authentication, so the registry
+  ran with no login although the docs listed the key as supported. Upgrading alone does
+  not change this: set `secrets.htpasswdFromExistingSecret: true` to turn authentication
+  on. The install notes now warn when it is off. Installs that set `secrets.htpasswd` were
+  not affected. (GHSA-jjqx-mrp9-2v66)
+
+**Upgrade notes**
+
+- `s3.secure: false` used to be ignored and now takes effect, so those registries switch
+  from HTTPS to plain HTTP for S3 (#63).
+- Garbage-collection pods are labelled `app: <name>-garbage-collector`. Update anything
+  outside the chart, such as a NetworkPolicy, that matched them by `app` (#61).
+- With `namespace` set, the monitoring objects move to that namespace (#65).
+- `storage: swift` with a 3.x image, and garbage collection on a multi-replica StatefulSet
+  with per-replica volumes, now fail to render with an explanation. Neither worked before
+  (#60, #62).
+
+**Fixes**
+
+- Azure storage sets the credentials type that registry 3.x requires (#59).
+- The registry Service no longer sends traffic to garbage-collection pods (#61).
+- StatefulSet mode works without persistence, with garbage collection on a single replica,
+  and with autoscaling (#62).
+- `persistence.existingClaim` evaluates template expressions, as documented.
+- `service.loadBalancerSourceRanges` renders every entry, and the install notes use the
+  real Service name and namespace (#64).
+- The schema rejects `service.type: ExternalName` and `garbageCollect.restartPolicy:
+  Always`, which Kubernetes never accepted (#64).
+
+---
+
 ## 4.0.4
 
 Bug-fix release. **No breaking changes**: rendered manifests are unchanged for existing
