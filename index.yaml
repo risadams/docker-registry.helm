@@ -3,6 +3,23 @@ entries:
   docker-registry:
   - apiVersion: v1
     appVersion: 3.1.1
+    created: "2026-12-29T13:16:56.991020589Z"
+    description: A Helm chart for Docker Registry
+    digest: 87f373f4017d3d625487a686e64815ca88881db2e3d6bf50e08d12c4e0401beb
+    home: https://hub.docker.com/_/registry/
+    icon: https://helm.twun.io/docker-registry.png
+    maintainers:
+    - name: Ris Adams
+      url: https://github.com/risadams
+    name: docker-registry
+    sources:
+    - https://github.com/risadams/docker-registry.helm
+    - https://github.com/docker/distribution-library-image
+    urls:
+    - docker-registry-4.0.5.tgz
+    version: 4.0.5
+  - apiVersion: v1
+    appVersion: 3.1.1
     created: "2026-12-29T12:29:25.058766636Z"
     description: A Helm chart for Docker Registry
     digest: b19b86784ca76f675274e79102e23e54d506df0a5234cf4d35308522d76b4957
@@ -69,4 +86,4 @@ entries:
     urls:
     - docker-registry-4.0.0.tgz
     version: 4.0.0
-generated: "2026-12-29T12:29:25.05877647Z"
+generated: "2026-12-29T13:16:56.991037457Z"
