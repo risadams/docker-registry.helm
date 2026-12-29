@@ -2,6 +2,22 @@ suite: notes
 templates:
   - templates/NOTES.txt
 tests:
+  - it: warns when an existing secret is used without authentication
+    set:
+      existingSecret: external-creds
+    asserts:
+      - matchRegexRaw:
+          pattern: 'WARNING: The chart has not enabled htpasswd authentication'
+
+  - it: does not warn when authentication comes from the existing secret
+    set:
+      existingSecret: external-creds
+      secrets:
+        htpasswdFromExistingSecret: true
+    asserts:
+      - notMatchRegexRaw:
+          pattern: 'WARNING'
+
   - it: prints the service port in the LoadBalancer URL
     set:
       service:

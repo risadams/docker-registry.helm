@@ -152,6 +152,7 @@
       "properties": {
         "haSharedSecret": { "type": "string" },
         "htpasswd": { "type": "string" },
+        "htpasswdFromExistingSecret": { "type": "boolean" },
         "azure": {
           "type": "object",
           "properties": {

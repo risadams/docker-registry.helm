@@ -101,6 +101,15 @@ helm install my-registry docker-registry/docker-registry \
   --set existingSecret=my-registry-credentials
 ```
 
+The chart cannot read that Secret while rendering, so two features must also be
+turned on explicitly:
+
+- **Basic auth:** set `secrets.htpasswdFromExistingSecret=true` to use the Secret's
+  `htpasswd` key. Without it the registry runs with no login.
+- **S3 credentials:** set `secrets.s3.secretRef` to the Secret's name to use its
+  `s3AccessKey` and `s3SecretKey`. Without it the registry falls back to the AWS
+  credential chain.
+
 ---
 
 ## StatefulSet mode

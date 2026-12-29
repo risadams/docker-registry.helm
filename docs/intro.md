@@ -27,7 +27,7 @@ helm install my-registry docker-registry/docker-registry
 ### Via the OCI registry (GHCR)
 
 ```bash
-helm install my-registry oci://ghcr.io/risadams/docker-registry --version 4.0.4
+helm install my-registry oci://ghcr.io/risadams/docker-registry --version 4.0.5
 ```
 
 ## Quick start
